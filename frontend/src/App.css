@@ -245,3 +245,40 @@ body {
         grid-column: 1;
     }
 }
+
+/* Delete Button */
+
+.delete-btn {
+    margin-top: 15px;
+    padding: 9px 18px;
+    background: #e05252;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.delete-btn:hover {
+    background: #c73535;
+}
+
+/* Edit Button */
+
+.edit-btn {
+    margin-top: 15px;
+    margin-right: 10px;
+    padding: 9px 18px;
+    background: #526da8;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.edit-btn:hover {
+    background: #405681;
+}

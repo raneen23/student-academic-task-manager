@@ -4,7 +4,7 @@ import './App.css';
 function App() {
     const [tasks, setTasks] = useState([]);
     const [loading, setLoading] = useState(true);
-
+    const [editingTask, setEditingTask] = useState(null);
     const [formData, setFormData] = useState({
         title: '',
         description: '',
@@ -38,41 +38,97 @@ function App() {
         });
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
+   const handleSubmit = (e) => {
+    e.preventDefault();
 
-        fetch('http://localhost:5000/api/tasks', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(formData)
+    const url = editingTask
+        ? `http://localhost:5000/api/tasks/${editingTask.id}`
+        : 'http://localhost:5000/api/tasks';
+
+    const method = editingTask ? 'PUT' : 'POST';
+
+    fetch(url, {
+        method: method,
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+    })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Unable to save task');
+            }
+            return response.json();
         })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Unable to add task');
-                }
-                return response.json();
-            })
-            .then(() => {
-                alert('Task added successfully!');
+        .then(() => {
+            alert(editingTask
+                ? 'Task updated successfully!'
+                : 'Task added successfully!'
+            );
 
-                setFormData({
-                    title: '',
-                    description: '',
-                    subject: '',
-                    due_date: '',
-                    priority: 'Medium',
-                    status: 'Pending'
-                });
-
-                fetchTasks();
-            })
-            .catch(error => {
-                console.error('Error adding task:', error);
-                alert('Error adding task. Please try again.');
+            setFormData({
+                title: '',
+                description: '',
+                subject: '',
+                due_date: '',
+                priority: 'Medium',
+                status: 'Pending'
             });
-    };
+
+            setEditingTask(null);
+            fetchTasks();
+        })
+        .catch(error => {
+            console.error('Error saving task:', error);
+            alert('Error saving task. Please try again.');
+        });
+};
+
+    const handleDelete = (id) => {
+    const confirmDelete = window.confirm(
+        'Are you sure you want to delete this task?'
+    );
+
+    if (!confirmDelete) {
+        return;
+    }
+
+    fetch(`http://localhost:5000/api/tasks/${id}`, {
+        method: 'DELETE'
+    })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Unable to delete task');
+            }
+
+            return response.json();
+        })
+        .then(() => {
+            alert('Task deleted successfully!');
+            fetchTasks();
+        })
+        .catch(error => {
+            console.error('Error deleting task:', error);
+            alert('Error deleting task.');
+        });
+};
+
+const handleEdit = (task) => {
+    setEditingTask(task);
+
+    setFormData({
+        title: task.title,
+        description: task.description || '',
+        subject: task.subject || '',
+        due_date: task.due_date ? task.due_date.slice(0, 10) : '',
+        priority: task.priority,
+        status: task.status
+    });
+
+    document.getElementById('add-task').scrollIntoView({
+        behavior: 'smooth'
+    });
+};
 
     const totalTasks = tasks.length;
     const pendingTasks = tasks.filter(task => task.status === 'Pending').length;
@@ -190,7 +246,9 @@ function App() {
                             <option value="Completed">Completed</option>
                         </select>
 
-                        <button type="submit">Add Task</button>
+                        <button type="submit">
+                       {editingTask ? 'Update Task' : 'Add Task'}
+                        </button>
 
                     </form>
                 </section>
@@ -204,13 +262,25 @@ function App() {
                         <p>No tasks found. Start by adding your first task!</p>
                     ) : (
                         tasks.map(task => (
-                            <div className="task-card" key={task.id}>
-                                <h3>{task.title}</h3>
-                                <p>Subject: {task.subject}</p>
-                                <p>Due Date: {task.due_date}</p>
-                                <p>Status: {task.status}</p>
-                                <p>Priority: {task.priority}</p>
-                            </div>
+                           <div className="task-card" key={task.id}>
+                           <h3>{task.title}</h3>
+                           <p>Subject: {task.subject}</p>
+                           <p>Due Date: {task.due_date}</p>
+                           <p>Status: {task.status}</p>
+                           <p>Priority: {task.priority}</p>
+        <button
+        className="edit-btn"
+        onClick={() => handleEdit(task)}
+        >
+        Edit
+        </button>
+        <button
+        className="delete-btn"
+        onClick={() => handleDelete(task.id)}
+        >
+        Delete
+        </button>
+        </div>
                         ))
                     )}
                 </section>
